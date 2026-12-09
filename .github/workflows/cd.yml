@@ -1,0 +1,27 @@
+name: cd
+
+# Production only: a published release (or a manual run) deploys to production.
+# Builds the image(s), pushes them to ECR and deploys through niilo-co/niilo-infra (deploy.yml).
+on:
+  release:
+    types: [ published ]
+  workflow_dispatch:
+
+concurrency:
+  group: cd-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  cd:
+    uses: niilo-co/niilo-infra/.github/workflows/cd.yml@develop
+    with:
+      environment: production
+      services: |
+        - app: ms-vector-db
+          build_env: false
+          environments: [ production ]
+    secrets: inherit
